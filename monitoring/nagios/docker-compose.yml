@@ -1,0 +1,19 @@
+services:
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: shopflow-nagios
+    restart: unless-stopped
+    environment:
+      NAGIOSADMIN_USER: ${NAGIOSADMIN_USER:-nagiosadmin}
+      NAGIOSADMIN_PASSWORD: ${NAGIOSADMIN_PASSWORD:-nagios}
+    ports:
+      - "${NAGIOS_PORT:-8082}:80"
+    volumes:
+      - ./conf.d:/opt/nagios/etc/objects/shopflow:ro
+    networks:
+      - shopflow
+
+networks:
+  shopflow:
+    external: true
+    name: shopflow_shopflow

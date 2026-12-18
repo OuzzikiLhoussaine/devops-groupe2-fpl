@@ -1,0 +1,118 @@
+// Pipeline Catalogue — ShopFlow (monorepo)
+// Job Jenkins : shopflow-catalogue  (créé par scripts/create-jenkins-jobs.sh)
+// Étapes : lint -> tests -> build image -> push Docker Hub -> déploiement Minikube
+//
+// Credentials Jenkins requis (voir ci/jenkins/README.md) :
+//   dockerhub-credentials  Username with password  (compte Docker Hub "ouzziki")
+//   kubeconfig-minikube    Secret file             (kubeconfig vers Minikube)
+//
+// Pipeline indépendant : il ne se lance que si services/catalogue/ ou ce Jenkinsfile
+// a changé (ou au lancement manuel, ou au 1er build).
+
+pipeline {
+  agent any
+
+  environment {
+    SERVICE   = 'catalogue'
+    SVC_DIR   = 'services/catalogue'
+    IMAGE     = 'ouzziki/catalogue'
+    TAG       = "v${BUILD_NUMBER}"
+    NAMESPACE = 'shopflow'
+  }
+
+  options {
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '15'))
+    timeout(time: 30, unit: 'MINUTES')
+  }
+
+  triggers {
+    pollSCM('H/2 * * * *')
+  }
+
+  stages {
+    stage('Catalogue') {
+      when {
+        anyOf {
+          changeset 'services/catalogue/**'
+          changeset 'ci/jenkins/pipelines/catalogue/**'
+          triggeredBy 'UserIdCause'
+          expression { currentBuild.number == 1 }
+        }
+      }
+      stages {
+
+        stage('Lint') {
+          steps {
+            dir(env.SVC_DIR) {
+              script {
+                if (!fileExists('package.json')) {
+                  error("${env.SVC_DIR}/package.json introuvable : le service n'est pas encore dans le dépôt.")
+                }
+              }
+              sh 'npm ci --no-audit --no-fund'
+              // Vérification de syntaxe de tous les fichiers JS du service
+              sh 'find src -name "*.js" -print0 | xargs -0 -n1 node --check'
+              // ESLint seulement si le service a une configuration ESLint
+              sh '''
+                if ls .eslintrc* eslint.config.* >/dev/null 2>&1; then
+                  npx --no-install eslint src
+                else
+                  echo "Pas de configuration ESLint : vérification de syntaxe uniquement."
+                fi
+              '''
+            }
+          }
+        }
+
+        stage('Tests') {
+          steps {
+            dir(env.SVC_DIR) {
+              sh 'npm test -- --ci'
+            }
+          }
+        }
+
+        stage('Build image') {
+          steps {
+            sh 'docker build -t $IMAGE:$TAG -t $IMAGE:latest $SVC_DIR'
+          }
+        }
+
+        stage('Push Docker Hub') {
+          steps {
+            withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
+                                              usernameVariable: 'DH_USER',
+                                              passwordVariable: 'DH_PASS')]) {
+              sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+              sh 'docker push $IMAGE:$TAG'
+              sh 'docker push $IMAGE:latest'
+            }
+          }
+        }
+
+        stage('Déploiement') {
+          steps {
+            withCredentials([file(credentialsId: 'kubeconfig-minikube', variable: 'KUBECONFIG')]) {
+              sh 'kubectl -n $NAMESPACE set image deployment/$SERVICE $SERVICE=$IMAGE:$TAG'
+              sh 'kubectl -n $NAMESPACE rollout status deployment/$SERVICE --timeout=180s'
+            }
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "${env.IMAGE}:${env.TAG} construit, publié et déployé dans le namespace ${env.NAMESPACE}."
+    }
+    failure {
+      echo "Échec du pipeline ${env.SERVICE} : voir l'étape en rouge."
+    }
+    always {
+      sh 'docker logout || true'
+      sh 'docker image rm $IMAGE:$TAG $IMAGE:latest >/dev/null 2>&1 || true'
+    }
+  }
+}

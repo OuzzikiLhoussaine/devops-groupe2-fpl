@@ -1,0 +1,72 @@
+# API Panier (services/panier) — panier en mémoire, appelle Catalogue et Commandes.
+# Tag "latest" jusqu'au 1er build Jenkins, qui pousse ouzziki/panier:v<build> et :latest.
+# Deployment et conteneur nommés "panier" : le pipeline Jenkins fait
+#   kubectl -n shopflow set image deployment/panier panier=ouzziki/panier:v<build>
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: panier
+  namespace: shopflow
+  labels:
+    app: panier
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: panier
+  template:
+    metadata:
+      labels:
+        app: panier
+    spec:
+      containers:
+        - name: panier
+          image: ouzziki/panier:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          env:
+            - name: PORT
+              value: "3001"
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef: { name: shopflow-config, key: NODE_ENV }
+            - name: CATALOGUE_URL
+              valueFrom:
+                configMapKeyRef: { name: shopflow-config, key: CATALOGUE_URL }
+            - name: COMMANDES_URL
+              valueFrom:
+                configMapKeyRef: { name: shopflow-config, key: COMMANDES_URL }
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: panier
+  namespace: shopflow
+  labels:
+    app: panier
+spec:
+  type: ClusterIP
+  selector:
+    app: panier
+  ports:
+    - name: http
+      port: 3001
+      targetPort: 3001

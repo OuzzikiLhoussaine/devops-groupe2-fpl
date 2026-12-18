@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ShopSmart — catalogue e-commerce" />
+    <title>ShopSmart — Catalogue</title>
+    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-page="catalogue">
+    <header class="topbar">
+      <a class="brand" href="index.html"><img class="brand-logo" src="images/shopsmart-logo.png" alt="ShopSmart" /></a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a class="active" href="index.html">Catalogue</a>
+        <a href="cart.html">Panier <span id="cart-count" class="nav-count">0</span></a>
+        <a href="history.html">Commandes</a>
+      </nav>
+      <div class="user-chip"><span class="user-avatar">U</span><span>Utilisateur</span></div>
+    </header>
+
+    <main>
+      <section class="hero container">
+        <div class="hero-copy">
+          <span class="section-kicker">Collection 2026</span>
+          <h1>Des produits pensés pour votre <em>quotidien.</em></h1>
+          <p>Découvrez une sélection d’articles utiles, fiables et livrés avec soin.</p>
+          <a class="button button-dark" href="#products">Explorer le catalogue <span>↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div><span class="hero-label">SHOP<br />SMART</span></div>
+      </section>
+
+      <section id="products" class="container products-section">
+        <div class="section-heading"><div><span class="section-kicker">Sélection du moment</span><h2>Nos produits</h2></div><span id="product-count" class="result-count"></span></div>
+        <div class="catalogue-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Rechercher un produit..." aria-label="Rechercher un produit" /></label><label class="sort-box"><span>Trier par</span><select id="product-sort" aria-label="Trier les produits"><option value="featured">Sélection</option><option value="name">Nom</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="stock">Stock disponible</option></select></label></div>
+        <p id="catalogue-message" class="message" role="status"></p>
+        <section id="products-list" class="product-grid" aria-live="polite"></section>
+      </section>
+    </main>
+
+    <div id="product-modal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modal-product-name">
+      <div class="modal-backdrop" data-close-modal></div>
+      <article class="modal-card">
+        <button class="modal-close" type="button" aria-label="Fermer" data-close-modal>×</button>
+        <div class="modal-image-wrap"><img id="modal-product-image" src="" alt="" /></div>
+        <div class="modal-content">
+          <span class="section-kicker">Détail du produit</span>
+          <h2 id="modal-product-name"></h2>
+          <p id="modal-product-description" class="modal-description"></p>
+          <div class="modal-meta"><strong id="modal-product-price"></strong><span id="modal-product-stock"></span></div>
+          <button id="modal-add-button" class="button button-dark full-width" type="button">Ajouter au panier <span>+</span></button>
+        </div>
+      </article>
+    </div>
+
+    <footer class="footer"><div class="container footer-inner"><span>© 2026 ShopSmart</span><span>Simple. Utile. Fiable.</span></div></footer>
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopSmart — Panier</title>
+    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-page="cart">
+    <header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="images/shopsmart-logo.png" alt="ShopSmart" /></a><nav class="main-nav" aria-label="Navigation principale"><a href="index.html">Catalogue</a><a class="active" href="cart.html">Panier <span id="cart-count" class="nav-count">0</span></a><a href="history.html">Commandes</a></nav><div class="user-chip"><span class="user-avatar">U</span><span>Utilisateur</span></div></header>
+    <main class="container page-content"><div class="page-title"><span class="section-kicker">Votre sélection</span><h1>Mon panier</h1><p>Vérifiez votre sélection avant de passer commande.</p></div>
+      <p id="cart-message" class="message" role="status"></p>
+      <div class="cart-layout"><section id="cart-items" class="surface-panel" aria-live="polite"></section><aside class="summary-card"><span class="section-kicker">Récapitulatif</span><h2>Total de la commande</h2><div class="summary-row"><span>Sous-total</span><strong id="cart-total">0,00 €</strong></div><div class="summary-row muted"><span>Livraison</span><span>Calculée à la commande</span></div><button id="checkout-button" class="button button-dark full-width" type="button">Passer la commande <span>→</span></button></aside></div>
+    </main>
+    <footer class="footer"><div class="container footer-inner"><span>© 2026 ShopSmart</span><span>Simple. Utile. Fiable.</span></div></footer><div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div><script src="js/app.js" defer></script>
+  </body>
+</html>

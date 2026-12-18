@@ -1,0 +1,118 @@
+# Configuration partagée de ShopFlow (namespace shopflow).
+#
+#   shopflow-config  ConfigMap : variables non sensibles des services
+#   shopflow-db      Secret    : identifiants PostgreSQL et DATABASE_URL
+#   postgres-init    ConfigMap : schémas + données de test, exécutés par
+#                                PostgreSQL au 1er démarrage (volume vide).
+#                                Copie de services/*/db/*.sql ; deploy-all.sh
+#                                la régénère depuis ces fichiers.
+#
+# Le mot de passe "shopflow" est celui de développement (.env.example).
+# Pour un autre mot de passe : POSTGRES_PASSWORD=... ./scripts/deploy-all.sh
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shopflow-config
+  namespace: shopflow
+data:
+  NODE_ENV: production
+  DB_POOL_SIZE: "10"
+  CATALOGUE_URL: http://catalogue:3000
+  PANIER_URL: http://panier:3001
+  COMMANDES_URL: http://commandes:3002
+  POSTGRES_DB: shopflow
+  POSTGRES_USER: shopflow
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shopflow-db
+  namespace: shopflow
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: shopflow
+  DATABASE_URL: postgresql://shopflow:shopflow@postgres:5432/shopflow
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: shopflow
+data:
+  01-catalogue-schema.sql: |
+    -- ShopFlow Catalogue schema (PostgreSQL)
+
+    CREATE TABLE IF NOT EXISTS products (
+        id BIGSERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL CHECK (char_length(trim(name)) > 0),
+        price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+        description TEXT NOT NULL DEFAULT '',
+        stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_products_name ON products (name);
+    CREATE INDEX IF NOT EXISTS idx_products_created_at ON products (created_at);
+  02-catalogue-seed.sql: |
+    INSERT INTO products (id, name, price, description, stock, created_at, updated_at)
+    VALUES
+        (1, 'Laptop Pro 14', 1299.99, 'Ordinateur portable professionnel léger et puissant.', 12, '2026-01-15T10:00:00Z', '2026-01-15T10:00:00Z'),
+        (2, 'Casque audio Nova', 89.90, 'Casque sans fil avec réduction active du bruit.', 35, '2026-01-16T10:30:00Z', '2026-01-16T10:30:00Z'),
+        (3, 'Hub USB-C', 39.50, 'Hub multiports avec HDMI et USB 3.0.', 50, '2026-01-17T14:15:00Z', '2026-01-17T14:15:00Z'),
+        (4, 'Montre connectée Pulse', 149.00, 'Suivi quotidien de l’activité, du sommeil et des notifications.', 18, '2026-01-18T09:00:00Z', '2026-01-18T09:00:00Z'),
+        (5, 'Sac à dos Urban', 74.90, 'Sac à dos résistant avec compartiment ordinateur.', 24, '2026-01-19T11:45:00Z', '2026-01-19T11:45:00Z'),
+        (6, 'Clavier mécanique Air', 119.00, 'Clavier compact silencieux pour un espace de travail élégant.', 20, '2026-01-20T16:20:00Z', '2026-01-20T16:20:00Z')
+    ON CONFLICT (id) DO UPDATE SET
+        name = EXCLUDED.name,
+        price = EXCLUDED.price,
+        description = EXCLUDED.description,
+        stock = EXCLUDED.stock,
+        updated_at = CURRENT_TIMESTAMP;
+
+    SELECT setval(
+        pg_get_serial_sequence('products', 'id'),
+        COALESCE((SELECT MAX(id) FROM products), 1),
+        true
+    );
+  03-commandes-schema.sql: |
+    -- ShopFlow Commandes schema (PostgreSQL)
+
+    CREATE TABLE IF NOT EXISTS orders (
+        id BIGSERIAL PRIMARY KEY,
+        user_id VARCHAR(255) NOT NULL,
+        total_amount NUMERIC(10, 2) NOT NULL CHECK (total_amount >= 0),
+        status VARCHAR(20) NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS order_items (
+        id BIGSERIAL PRIMARY KEY,
+        order_id BIGINT NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+        product_id BIGINT NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        unit_price NUMERIC(10, 2) NOT NULL CHECK (unit_price >= 0)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders (user_id);
+    CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at);
+    CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);
+  04-commandes-seed.sql: |
+    INSERT INTO orders (id, user_id, total_amount, status, created_at)
+    VALUES (1, 'user1', 1329.49, 'pending', '2026-01-20T09:00:00Z')
+    ON CONFLICT (id) DO UPDATE SET
+        user_id = EXCLUDED.user_id,
+        total_amount = EXCLUDED.total_amount,
+        status = EXCLUDED.status,
+        created_at = EXCLUDED.created_at;
+
+    INSERT INTO order_items (order_id, product_id, name, quantity, unit_price)
+    VALUES
+        (1, 1, 'Laptop Pro 14', 1, 1299.99),
+        (1, 3, 'Hub USB-C', 1, 29.50)
+    ON CONFLICT DO NOTHING;
+
+    SELECT setval(pg_get_serial_sequence('orders', 'id'), COALESCE((SELECT MAX(id) FROM orders), 1), true);
+    SELECT setval(pg_get_serial_sequence('order_items', 'id'), COALESCE((SELECT MAX(id) FROM order_items), 1), true);

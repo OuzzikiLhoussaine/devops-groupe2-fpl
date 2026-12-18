@@ -1,0 +1,8 @@
+# Namespace de toute l'application ShopFlow.
+# À appliquer en premier : kubectl apply -f infra/kubernetes/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopflow
+  labels:
+    app.kubernetes.io/part-of: shopflow

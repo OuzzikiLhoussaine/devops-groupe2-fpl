@@ -1,0 +1,112 @@
+name: shopflow
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shopflow
+      POSTGRES_USER: shopflow
+      POSTGRES_PASSWORD: shopflow
+    volumes:
+      - shopflow-postgres-data:/var/lib/postgresql/data
+      - ./services/catalogue/db/schema.sql:/docker-entrypoint-initdb.d/01-catalogue-schema.sql:ro
+      - ./services/commandes/db/schema.sql:/docker-entrypoint-initdb.d/02-commandes-schema.sql:ro
+      - ./services/catalogue/db/seed.sql:/docker-entrypoint-initdb.d/03-catalogue-seed.sql:ro
+      - ./services/commandes/db/seed.sql:/docker-entrypoint-initdb.d/04-commandes-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopflow -d shopflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shopflow
+
+  catalogue:
+    build:
+      context: ./services/catalogue
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://shopflow:shopflow@postgres:5432/shopflow
+    expose:
+      - "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shopflow
+
+  panier:
+    build:
+      context: ./services/panier
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      CATALOGUE_URL: http://catalogue:3000
+      COMMANDES_URL: http://commandes:3002
+    expose:
+      - "3001"
+    depends_on:
+      catalogue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shopflow
+
+  commandes:
+    build:
+      context: ./services/commandes
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DATABASE_URL: postgresql://shopflow:shopflow@postgres:5432/shopflow
+      CATALOGUE_URL: http://catalogue:3000
+      PANIER_URL: http://panier:3001
+    expose:
+      - "3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shopflow
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      catalogue:
+        condition: service_healthy
+      panier:
+        condition: service_healthy
+      commandes:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shopflow
+
+volumes:
+  shopflow-postgres-data:
+
+networks:
+  shopflow:
+    driver: bridge

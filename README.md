@@ -1,11 +1,9 @@
 # Rapport final — ShopFlow / ShopSmart
 
-**Projet :** Plateforme e-commerce microservices avec chaîne DevOps complète
-**Auteur :** Ouzziki Lhoussaine
+**Projet :** Plateforme e-commerce microservices avec chaîne DevOps complète \
 **Cours :** DevOps II
 **Dépôt :** https://github.com/OuzzikiLhoussaine/devops-groupe2-fpl
-**Version livrée :** `v1.1.0` (releases `v0.1.0` → `v1.1.0`)
-**Date :** Novembre 2026
+
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme e-commerce microservices avec chaîne DevOps complète \
 **Cours :** DevOps II
-**Dépôt :** https://github.com/OuzzikiLhoussaine/devops-groupe2-fpl
+
 
 
 ---

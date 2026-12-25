@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Architecture logique ShopFlow</title>
+  <desc id="arch-desc">Le navigateur accède au frontend Nginx/Ingress qui route /api vers les services catalogue, panier et commandes, tous connectés à PostgreSQL.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#24292f"/>
+    </marker>
+  </defs>
+
+  <style>
+    .box { fill: #ffffff; stroke: #24292f; stroke-width: 1.5; stroke-dasharray: 7 4; rx: 6; }
+    .label { fill: #24292f; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 15px; text-anchor: middle; }
+    .sub { fill: #57606a; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; text-anchor: middle; }
+    .route { fill: #57606a; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 13px; text-anchor: middle; }
+    .edge { fill: none; stroke: #24292f; stroke-width: 1.5; marker-end: url(#arrow); }
+  </style>
+
+  <!-- fond -->
+  <rect width="900" height="400" fill="#f6f8fa" rx="10"/>
+
+  <!-- Navigateur -->
+  <text class="label" x="90" y="87" text-anchor="middle" style="text-anchor: middle;">Navigateur</text>
+  <line class="edge" x1="160" y1="82" x2="228" y2="82"/>
+
+  <!-- Nginx / Ingress -->
+  <rect class="box" x="230" y="52" width="280" height="60" rx="6"/>
+  <text class="label" x="370" y="78">Nginx / Ingress</text>
+  <text class="sub" x="370" y="99">(front)</text>
+
+  <!-- route /api/* -->
+  <line x1="370" y1="112" x2="370" y2="140" stroke="#24292f" stroke-width="1.5"/>
+  <text class="route" x="418" y="133">/api/*</text>
+  <!-- séparateur vers les 3 services -->
+  <line x1="370" y1="140" x2="140" y2="140" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="370" y1="140" x2="600" y2="140" stroke="#24292f" stroke-width="1.5"/>
+  <line class="edge" x1="140" y1="140" x2="140" y2="172"/>
+  <line class="edge" x1="370" y1="140" x2="370" y2="172"/>
+  <line class="edge" x1="600" y1="140" x2="600" y2="172"/>
+
+  <!-- catalogue -->
+  <rect class="box" x="60" y="176" width="160" height="70" rx="6"/>
+  <text class="label" x="140" y="206">catalogue</text>
+  <text class="sub" x="140" y="228">:3000</text>
+
+  <!-- panier -->
+  <rect class="box" x="290" y="176" width="160" height="70" rx="6"/>
+  <text class="label" x="370" y="206">panier</text>
+  <text class="sub" x="370" y="228">:3001</text>
+
+  <!-- commandes -->
+  <rect class="box" x="520" y="176" width="160" height="70" rx="6"/>
+  <text class="label" x="600" y="206">commandes</text>
+  <text class="sub" x="600" y="228">:3002</text>
+
+  <!-- bus vers PostgreSQL -->
+  <line x1="140" y1="246" x2="140" y2="282" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="370" y1="246" x2="370" y2="282" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="600" y1="246" x2="600" y2="282" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="140" y1="282" x2="600" y2="282" stroke="#24292f" stroke-width="1.5"/>
+  <line class="edge" x1="370" y1="282" x2="370" y2="308"/>
+
+  <!-- PostgreSQL -->
+  <rect class="box" x="290" y="312" width="160" height="60" rx="6"/>
+  <text class="label" x="370" y="338">PostgreSQL</text>
+  <text class="sub" x="370" y="360">:5432</text>
+</svg>

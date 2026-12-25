@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 512" role="img" aria-labelledby="tree-title tree-desc">
+  <title id="tree-title">Architecture du monorepo ShopFlow</title>
+  <desc id="tree-desc">Arborescence du dépôt : services catalogue, panier et commandes, frontend, infrastructure Docker et Kubernetes, supervision Nagios, intégration continue Jenkins, scripts, documentation et pipeline monorepo.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="880" height="512" rx="12"/></clipPath>
+  </defs>
+  <style>
+    .path { fill: #24292f; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 15px; white-space: pre; }
+    .comment { fill: #656d76; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 15px; }
+  </style>
+
+  <!-- cadre façon bloc de code -->
+  <g clip-path="url(#frame)">
+    <rect width="880" height="512" fill="#f6f8fa"/>
+    <rect width="880" height="512" fill="none" stroke="#d0d7de" stroke-width="1.5" rx="12"/>
+  </g>
+
+  <text class="path" x="36" y="48">pr-ouzziki-devOps2/</text>
+
+  <text class="path" x="36" y="78">├── services/</text>
+  <text class="path" x="36" y="106">│   ├── catalogue/</text><text class="comment" x="250" y="106"># API catalogue produits</text><text class="comment" x="500" y="106">(port 3000)</text>
+  <text class="path" x="36" y="134">│   ├── panier/</text><text class="comment" x="250" y="134"># API panier</text><text class="comment" x="500" y="134">(port 3001)</text>
+  <text class="path" x="36" y="162">│   └── commandes/</text><text class="comment" x="250" y="162"># API commandes</text><text class="comment" x="500" y="162">(port 3002)</text>
+
+  <text class="path" x="36" y="190">├── frontend/</text><text class="comment" x="250" y="190"># Site web statique (Nginx)</text><text class="comment" x="500" y="190">(port 80)</text>
+
+  <text class="path" x="36" y="218">├── infra/</text>
+  <text class="path" x="36" y="246">│   ├── docker/</text><text class="comment" x="250" y="246"># Fichiers liés à Docker</text>
+  <text class="path" x="36" y="274">│   └── kubernetes/</text><text class="comment" x="250" y="274"># Manifests K8s + Ingress</text>
+
+  <text class="path" x="36" y="302">├── monitoring/</text>
+  <text class="path" x="36" y="330">│   └── nagios/</text><text class="comment" x="250" y="330"># Configuration de supervision</text>
+
+  <text class="path" x="36" y="358">├── ci/</text>
+  <text class="path" x="36" y="386">│   └── jenkins/</text><text class="comment" x="250" y="386"># Image Jenkins outillée</text>
+
+  <text class="path" x="36" y="414">├── scripts/</text><text class="comment" x="250" y="414"># Scripts de déploiement / teardown</text>
+  <text class="path" x="36" y="442">├── docs/</text><text class="comment" x="250" y="442"># Documentation, contrat d'API, captures</text>
+  <text class="path" x="36" y="470">└── Jenkinsfile</text><text class="comment" x="250" y="470"># Pipeline monorepo</text>
+</svg>

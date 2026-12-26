@@ -20,10 +20,9 @@
 9. [Publication Docker Hub](#9-publication-docker-hub)
 10. [Déploiement Kubernetes](#10-déploiement-kubernetes)
 11. [Supervision — Nagios](#11-supervision--nagios)
-12. [Gestion des versions](#12-gestion-des-versions)
-13. [Gouvernance du dépôt](#13-gouvernance-du-dépôt)
-14. [Sécurité](#14-sécurité)
-15. [Conclusion et perspectives](#15-conclusion-et-perspectives)
+12. [Gouvernance du dépôt](#12-gouvernance-du-dépôt)
+13. [Sécurité](#13-sécurité)
+14. [Conclusion et perspectives](#14-conclusion-et-perspectives)
 
 ---
 
@@ -39,7 +38,6 @@ professionnelle couvrant l'ensemble du cycle de vie applicatif :
 - **orchestration** : déploiement Kubernetes avec Ingress ;
 - **intégration / déploiement continus** : pipeline Jenkins ;
 - **supervision** : contrôle de santé des services avec Nagios ;
-- **gestion des versions** : versioning sémantique avec tags et GitHub Releases ;
 - **gouvernance** : protection de la branche `main` et workflow par Pull Request.
 
 La marque commerciale du site est **ShopSmart** ; le nom technique
@@ -98,7 +96,6 @@ les Commandes. Ce choix est justifié à l'échelle du mini-projet :
 | Orchestration | Kubernetes (Minikube), nginx Ingress |
 | CI/CD | Jenkins (image personnalisée outillée) |
 | Supervision | Nagios Core |
-| Versioning | Git, versioning sémantique, GitHub Releases |
 | Registre | Docker Hub (`ouzziki`) |
 
 ---
@@ -367,27 +364,7 @@ relié au réseau Compose de la plateforme.
 
 ---
 
-## 12. Gestion des versions
-
-Le projet suit le **versioning sémantique**. Chaque version est taguée et
-publiée comme GitHub Release avec ses notes :
-
-| Version | Contenu principal |
-|---|---|
-| `v0.1.0` | MVP : 3 services, tests, Docker Compose, manifests K8s |
-| `v0.2.0` | Contrat d'API documenté, seeds enrichis |
-| `v0.2.1` | Correctifs pipeline (validation `IMAGE_NAMESPACE`) |
-| `v0.2.2` | Intégration Nagios |
-| `v0.2.3` | Vidage du panier après commande |
-| `v0.2.4` | Identité visuelle ShopSmart, 6 produits, photos réalistes |
-| `v1.0.0` | **Version finale** : rapport complet, diagrammes, CI/CD, K8s, Nagios validés |
-| `v1.1.0` | Pipelines Jenkins indépendants par microservice + démo d'alertes Nagios |
-
-![GitHub Releases](docs/screenshots/18-github-releases.png)
-
----
-
-## 13. Gouvernance du dépôt
+## 12. Gouvernance du dépôt
 
 La branche `main` est protégée sur GitHub :
 
@@ -404,7 +381,7 @@ Le workflow appliqué : branches `feature/*` → `dev` → Pull Request → `mai
 
 ---
 
-## 14. Sécurité
+## 13. Sécurité
 
 - **Identifiants** : aucune donnée sensible dans le dépôt ; mots de passe via
   variables d'environnement (`NAGIOSADMIN_PASSWORD`, secrets PostgreSQL).
@@ -418,12 +395,12 @@ Le workflow appliqué : branches `feature/*` → `dev` → Pull Request → `mai
 
 ---
 
-## 15. Conclusion et perspectives
+## 14. Conclusion et perspectives
 
 Le projet atteint son objectif : une plateforme e-commerce microservices
 **fonctionnelle de bout en bout**, équipée d'une chaîne DevOps complète —
 tests automatisés, conteneurisation, orchestration Kubernetes, pipeline
-CI/CD, supervision, versioning et gouvernance Git.
+CI/CD, supervision et gouvernance Git.
 
 **Perspectives d'évolution :**
 
